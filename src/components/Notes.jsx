@@ -8,7 +8,7 @@ export default function Notes() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  function handleAddNote(e) {
+  async function handleAddNote(e) {
     e.preventDefault();
     const title = newNotes.title.trim();
     const body = newNotes.body.trim();
@@ -16,10 +16,22 @@ export default function Notes() {
       return;
     }
 
-    const newNote = { id: crypto.randomUUID(), title, body };
-    setNotes((prev) => [...prev, newNote]);
-    setNewNotes({ title: "", body: "" });
-    titleRef.current.focus();
+    try {
+      const res = await fetch(API_URL + "/notes", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title, body }),
+      });
+      if (!res.ok) {
+        throw new Error("The server answered " + res.status);
+      }
+      const newNote = await res.json();
+      setNotes([...notes, newNote]);
+      setNewNotes({ title: "", body: "" });
+      titleRef.current.focus();
+    } catch (err) {
+      setError(err.message);
+    }
   }
 
   const [searchTerm, setSearchTerm] = useState("");

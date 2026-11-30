@@ -7,14 +7,17 @@ export default function Notes() {
   const [notes, setNotes] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [emptyFields, setEmptyFields] = useState({ title: false, body: false });
 
   async function handleAddNote(e) {
     e.preventDefault();
     const title = newNotes.title.trim();
     const body = newNotes.body.trim();
     if (title === "" || body === "") {
+      setEmptyFields({ title: title === "", body: body === "" });
       return;
     }
+    setEmptyFields({ title: false, body: false });
 
     try {
       const res = await fetch(API_URL + "/notes", {
@@ -38,10 +41,8 @@ export default function Notes() {
 
   const [newNotes, setNewNotes] = useState(() => {
     const savedDraft = localStorage.getItem("draft");
-
     return savedDraft ? JSON.parse(savedDraft) : { title: "", body: "" };
   });
-
   const titleRef = useRef(null);
 
   useEffect(() => {
@@ -74,10 +75,7 @@ export default function Notes() {
 
   function handleInputChange(e) {
     const { name, value } = e.target;
-    setNewNotes((prev) => ({
-      ...prev,
-      [name]: value,
-    }));
+    setNewNotes((prevNotes) => ({ ...prevNotes, [name]: value }));
   }
 
   function handleSearchChange(e) {
@@ -147,6 +145,8 @@ export default function Notes() {
           >
             Add note
           </button>
+          {emptyFields.title && <p role="alert" className="text-[15px] font-normal text-[#b83f45]">Title is required</p>}
+          {emptyFields.body && <p role="alert" className="text-[15px] font-normal text-[#b83f45]">Body is required</p>}
         </form>
       </aside>
       <section className="px-12 py-11">
